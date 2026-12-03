@@ -1,0 +1,16 @@
+{
+  "name": "lava-ai-mobile",
+  "version": "1.0.0",
+  "description": "Lava AI Android WebView app starter",
+  "main": "index.js",
+  "scripts": {
+    "build": "echo Build Android with Capacitor per README"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}

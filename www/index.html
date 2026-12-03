@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10111a">
+<title>Lava AI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <button id="menuBtn" class="iconbtn" aria-label="Menu">☰</button>
+    <div class="brand"><span class="lava">LAVA</span><span> AI</span><small id="modelLabel">Model: auto</small></div>
+    <button id="settingsBtn" class="iconbtn" aria-label="Cài đặt">⚙</button>
+  </header>
+  <aside id="sidebar" class="sidebar hidden">
+    <button id="newChat">＋ Cuộc trò chuyện mới</button>
+    <div id="chatList"></div>
+    <div class="sideNote">Lava AI Mobile • bản thử nghiệm</div>
+  </aside>
+  <main id="messages" class="messages">
+    <section class="welcome">
+      <div class="lavaOrb">L</div>
+      <h1>Xin chào, mình là <span class="lava">Lava AI</span></h1>
+      <p>Hỏi đáp, lập trình và khám phá ý tưởng cùng AI.</p>
+      <div class="suggestions">
+        <button data-prompt="Giúp mình viết code Python">Viết code Python</button>
+        <button data-prompt="Giải thích một chủ đề khó hiểu thật đơn giản">Giải thích dễ hiểu</button>
+        <button data-prompt="Gợi ý ý tưởng project Android">Ý tưởng project</button>
+      </div>
+    </section>
+  </main>
+  <div class="composer">
+    <textarea id="prompt" rows="1" placeholder="Nhắn tin với Lava AI…"></textarea>
+    <button id="sendBtn" class="send">➤</button>
+  </div>
+  <div class="foot">AI có thể mắc lỗi. Hãy kiểm tra thông tin quan trọng.</div>
+</div>
+
+<dialog id="settings">
+  <form method="dialog" id="settingsForm">
+    <h2>Cài đặt kết nối</h2>
+    <label>API Base URL
+      <input id="apiUrl" placeholder="http://127.0.0.1:3001/v1">
+    </label>
+    <label>API Key
+      <input id="apiKey" type="password" placeholder="Nhập API key">
+    </label>
+    <label>Model
+      <input id="model" placeholder="auto">
+    </label>
+    <p class="hint">Không nhúng key vào mã nguồn. Với API chạy trong Termux trên cùng điện thoại, Termux/server phải đang chạy; nếu không, dùng URL máy chủ có thể truy cập.</p>
+    <div class="dialogActions">
+      <button value="cancel" class="secondary">Hủy</button>
+      <button id="saveSettings" value="save" class="primary">Lưu</button>
+    </div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
