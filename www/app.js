@@ -34,7 +34,7 @@ function makeChat() {
 
 
 function current() {
-let active = chats[0]?.id || makeChat();
+  let active = chats[0]?.id || null;
   let c = chats.find(item => item.id === active);
   if (!c) {
     c = chats[0] || { id: makeChat(), title: "Cuộc trò chuyện mới", messages: [] };
