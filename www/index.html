@@ -51,12 +51,14 @@
       <input id="model" list="modelList" placeholder="auto" autocomplete="off"><datalist id="modelList"></datalist>
     </label>
     <p class="hint">Không nhúng key vào mã nguồn. Với API chạy trong Termux trên cùng điện thoại, Termux/server phải đang chạy; nếu không, dùng URL máy chủ có thể truy cập.</p>
+<button type="button" id="testZipBtn" class="secondary">Thử tạo zip mẫu</button><p class="hint" id="testZipMsg"></p>
     <div class="dialogActions">
       <button value="cancel" class="secondary">Hủy</button>
       <button id="saveSettings" value="save" class="primary">Lưu</button>
     </div>
   </form>
 </dialog>
+<script src="jszip.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

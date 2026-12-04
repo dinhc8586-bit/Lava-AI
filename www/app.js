@@ -246,3 +246,22 @@ saveCfg();
 initEvents();
 renderChatList();
 renderMessages();
+
+(function () {
+  const btn = document.getElementById("testZipBtn");
+  const out = document.getElementById("testZipMsg");
+  if (!btn) return;
+  btn.onclick = async () => {
+    const say = t => { if (out) out.textContent = t; };
+    try {
+      const FS = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+      if (!FS) { say("Khong thay plugin Filesystem"); return; }
+      if (typeof JSZip === "undefined") { say("Khong thay JSZip"); return; }
+      const zip = new JSZip();
+      zip.file("shaders/test.txt", "hello");
+      const b64 = await zip.generateAsync({ type: "base64" });
+      const r = await FS.writeFile({ path: "lava-test.zip", data: b64, directory: "DOCUMENTS" });
+      say("OK: " + r.uri);
+    } catch (e) { say("Loi: " + (e && e.message ? e.message : e)); }
+  };
+})();
