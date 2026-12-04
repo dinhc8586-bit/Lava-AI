@@ -1,3 +1,23 @@
+window.addEventListener("error", function(ev) {
+  const box = document.getElementById("lavaErrBox") || (() => {
+    const d = document.createElement("div");
+    d.id = "lavaErrBox";
+    d.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#3b1111;color:#ffd6d6;border:1px solid #ff6b6b;padding:8px 10px;border-radius:8px;font-size:12px;white-space:pre-wrap;";
+    document.body.appendChild(d);
+    return d;
+  })();
+  box.textContent = "JS Error: " + (ev.message || "") + " @ " + (ev.filename || "") + ":" + (ev.lineno || "");
+});
+window.addEventListener("unhandledrejection", function(ev) {
+  const box = document.getElementById("lavaErrBox") || (() => {
+    const d = document.createElement("div");
+    d.id = "lavaErrBox";
+    d.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#3b1111;color:#ffd6d6;border:1px solid #ff6b6b;padding:8px 10px;border-radius:8px;font-size:12px;white-space:pre-wrap;";
+    document.body.appendChild(d);
+    return d;
+  })();
+  box.textContent = "Promise Error: " + (ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason));
+});
 const $ = id => document.getElementById(id);
 const defaults = { url: "http://127.0.0.1:3001/v1", key: "", model: "auto" };
 
