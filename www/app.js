@@ -150,7 +150,7 @@ async function send() {
       },
       body: JSON.stringify({
         model: cfg.model,
-        messages: c.messages,
+        messages: [{ role: "system", content: LAVA_SYS }].concat(c.messages),
         stream: false
       })
     });
@@ -158,7 +158,7 @@ async function send() {
     if (!res.ok) throw new Error(data.error?.message || ("HTTP " + res.status));
     const ans = data.choices?.[0]?.message?.content;
     if (typeof ans !== "string") throw new Error("API trả về định dạng không nhận diện được");
-    if (bubble) bubble.textContent = ans;
+    if (bubble) { bubble.textContent = ans; attachZipButton(bubble, ans); }
     c.messages.push({ role: "assistant", content: ans });
     saveChats();
   } catch (e) {
@@ -265,3 +265,44 @@ renderMessages();
     } catch (e) { say("Loi: " + (e && e.message ? e.message : e)); }
   };
 })();
+
+const LAVA_SYS = "Khi nguoi dung yeu cau tao file, zip hoac shader, hay tra loi ngan gon va kem DUNG MOT khoi code ```json chua mang JSON dang [{\"path\":\"shaders/final.fsh\",\"content\":\"...\"}]. Chi dung duong dan tuong doi, khong dung '..'. Voi shader Minecraft cho OptiFine/Iris: dung GLSL #version 120 va thu muc shaders/ nam o goc zip. Neu khong phai yeu cau tao file thi tra loi binh thuong.";
+
+function lavaParseFiles(text) {
+  const m = text.match(/```json\s*([\s\S]*?)```/i);
+  if (!m) return null;
+  try {
+    const arr = JSON.parse(m[1]);
+    if (!Array.isArray(arr) || !arr.length) return null;
+    for (const f of arr) {
+      if (!f || typeof f.path !== "string" || typeof f.content !== "string") return null;
+      const p = f.path;
+      if (!p || p.startsWith("/") || p.includes("\\") || p.includes("..") || /^[a-zA-Z]:/.test(p)) return null;
+    }
+    return arr;
+  } catch (e) { return null; }
+}
+
+function attachZipButton(bubble, text) {
+  const files = lavaParseFiles(text);
+  if (!files || !bubble) return;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "secondary";
+  b.textContent = "Tải zip (" + files.length + " file)";
+  b.onclick = async () => {
+    try {
+      const FS = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+      if (!FS) { b.textContent = "Lỗi: không thấy plugin Filesystem"; return; }
+      if (typeof JSZip === "undefined") { b.textContent = "Lỗi: không thấy JSZip"; return; }
+      const zip = new JSZip();
+      files.forEach(f => zip.file(f.path, f.content));
+      const b64 = await zip.generateAsync({ type: "base64" });
+      const name = "lava-" + Date.now() + ".zip";
+      await FS.writeFile({ path: name, data: b64, directory: "DOCUMENTS" });
+      b.textContent = "Đã lưu: Documents/" + name;
+    } catch (e) { b.textContent = "Lỗi: " + (e && e.message ? e.message : e); }
+  };
+  bubble.appendChild(document.createElement("br"));
+  bubble.appendChild(b);
+}
