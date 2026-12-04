@@ -269,7 +269,7 @@ renderMessages();
 const LAVA_SYS = "Khi nguoi dung yeu cau tao file, zip hoac shader, hay tra loi ngan gon va kem DUNG MOT khoi code ```json chua mang JSON dang [{\"path\":\"shaders/final.fsh\",\"content\":\"...\"}]. Chi dung duong dan tuong doi, khong dung '..'. Voi shader Minecraft cho OptiFine/Iris: dung GLSL #version 120 va thu muc shaders/ nam o goc zip. Neu khong phai yeu cau tao file thi tra loi binh thuong.";
 
 function lavaParseFiles(text) {
-  const m = text.match(/```json\s*([\s\S]*?)```/i);
+  const m = text.match(/```json\s*([\s\S]*?)```/i) || text.trim().match(/^(\[[\s\S]*\])$/);
   if (!m) return null;
   try {
     const arr = JSON.parse(m[1]);
