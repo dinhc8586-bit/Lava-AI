@@ -23,6 +23,7 @@ const defaults = { url: "http://127.0.0.1:3001/v1", key: "", model: "auto" };
 
 let cfg = { ...defaults, ...JSON.parse(localStorage.getItem("lava_cfg") || "{}") };
 let chats = JSON.parse(localStorage.getItem("lava_chats") || "[]");
+let active = chats[0]?.id || null;
 if (!Array.isArray(chats)) chats = [];
 
 function makeChat() {
@@ -34,7 +35,6 @@ function makeChat() {
 
 
 function current() {
-  let active = chats[0]?.id || null;
   let c = chats.find(item => item.id === active);
   if (!c) {
     c = chats[0] || { id: makeChat(), title: "Cuộc trò chuyện mới", messages: [] };
