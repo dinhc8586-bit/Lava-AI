@@ -48,7 +48,7 @@
       <input id="apiKey" type="password" placeholder="Nhập API key">
     </label>
     <label>Model
-      <input id="model" placeholder="auto">
+      <input id="model" list="modelList" placeholder="auto" autocomplete="off"><datalist id="modelList"></datalist>
     </label>
     <p class="hint">Không nhúng key vào mã nguồn. Với API chạy trong Termux trên cùng điện thoại, Termux/server phải đang chạy; nếu không, dùng URL máy chủ có thể truy cập.</p>
     <div class="dialogActions">

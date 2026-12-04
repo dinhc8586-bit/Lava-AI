@@ -202,13 +202,27 @@ function initEvents() {
   }
 
   const settingsBtn = $("settingsBtn");
+  async function loadModels() {
+    const dl = $("modelList"), inp = $("model");
+    if (!dl) return;
+    try {
+      let base = cfg.url || defaults.url;
+      if (base.endsWith("/")) base = base.slice(0, -1);
+      const r = await fetch(base + "/models", { headers: { Authorization: "Bearer " + cfg.key } });
+      if (!r.ok) { if (inp) inp.placeholder = "auto (lỗi tải danh sách: " + r.status + ")"; return; }
+      const j = await r.json();
+      dl.innerHTML = "";
+      (j.data || []).forEach(m => { const o = document.createElement("option"); o.value = m.id; dl.appendChild(o); });
+    } catch (e) { if (inp) inp.placeholder = "auto (lỗi tải danh sách)"; }
+  }
+
   if (settingsBtn) {
     settingsBtn.onclick = () => {
       const dlg = $("settings");
       if ($("apiUrl")) $("apiUrl").value = cfg.url;
       if ($("apiKey")) $("apiKey").value = cfg.key;
       if ($("model")) $("model").value = cfg.model;
-      if (dlg && typeof dlg.showModal === "function") dlg.showModal();
+      loadModels(); if (dlg && typeof dlg.showModal === "function") dlg.showModal();
     };
   }
 
