@@ -31,7 +31,10 @@
       </div>
     </section>
   </main>
+  <div id="attachmentTray" class="attachmentTray hidden"></div>
   <div class="composer">
+    <label class="attachBtn" for="filePicker" title="Đính kèm file">＋</label>
+    <input id="filePicker" type="file" multiple accept="image/*,video/*,.pdf,.docx,.txt,.md,.json,.js,.py,.html,.css,.java,.zip" hidden>
     <textarea id="prompt" rows="1" placeholder="Nhắn tin với Lava AI…"></textarea>
     <button id="sendBtn" class="send">➤</button>
   </div>
@@ -50,7 +53,7 @@
     <label>Model
       <input id="model" list="modelList" placeholder="auto" autocomplete="off"><datalist id="modelList"></datalist>
     </label>
-    <p class="hint">Không nhúng key vào mã nguồn. Với API chạy trong Termux trên cùng điện thoại, Termux/server phải đang chạy; nếu không, dùng URL máy chủ có thể truy cập.</p>
+    <p class="hint">Ảnh cần model hỗ trợ vision; video được gửi dưới dạng thông tin file (chưa phân tích nội dung trực tiếp). ZIP được đọc danh sách và trích xuất file văn bản an toàn. Không nhúng key vào mã nguồn. Với API chạy trong Termux trên cùng điện thoại, Termux/server phải đang chạy; nếu không, dùng URL máy chủ có thể truy cập.</p>
 <button type="button" id="testZipBtn" class="secondary">Thử tạo zip mẫu</button><p class="hint" id="testZipMsg"></p>
     <div class="dialogActions">
       <button value="cancel" class="secondary">Hủy</button>

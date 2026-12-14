@@ -1,40 +1,20 @@
-# Lava AI Mobile — starter project
+# Lava AI Mobile 2.0
 
-This is a starter web UI + Capacitor Android wrapper source. It is not a compiled APK yet.
+Capacitor Android chat app with API URL/key/model settings, multi-chat history, and file attachments.
 
-## Features
-- Dark mobile chat UI
-- API URL, key and model settings
-- Chat history stored on-device in localStorage
-- Multiple local chats
-- OpenAI-compatible `/v1/chat/completions` API integration
+## Attachments
+- Images: sent as OpenAI-compatible `image_url` content; requires a vision-capable model.
+- Video: file name/size context only; current chat-completions endpoint does not analyze video itself.
+- ZIP: reads a limited set of text/code files safely in-browser (up to 40 entries, snippets capped).
+- Text/code: embeds file content into the user message.
+- PDF/DOCX: currently sends a notice only; add a document parser/backend for actual text extraction.
+- Up to 8 files per message, each max 20 MB.
 
-## Important connectivity note
-The default URL `http://127.0.0.1:3001/v1` only works if the API service is reachable from the Android app's own network context. A Termux localhost service may not be reachable from the app WebView. If using a remote API, set its reachable HTTPS base URL in app settings. Do not put secret API keys into public source code or share APKs that contain a hardcoded key.
-
-## Build Android project
-Use a computer with Node.js, Java JDK and Android Studio/SDK installed:
-
+## Install dependencies and sync
 ```bash
 npm install
-npx cap add android
-npx cap sync android
-npx cap open android
-```
-
-Then in Android Studio:
-- Build > Build Bundle(s) / APK(s) > Build APK(s)
-- For future updates, keep `appId` (`com.lavaai.mobile`) and signing key unchanged.
-- Increment `versionCode` and `versionName` in Android app Gradle config before release.
-
-## Update web UI
-Edit files under `www/`, then run:
-
-```bash
 npx cap sync android
 ```
+Then build Android APK with Gradle/Android Studio or your CI workflow.
 
-Rebuild APK in Android Studio.
-
-## Security / production notes
-This starter stores API key locally in app WebView storage. For a production public app, prefer a backend proxy with per-user authentication and quotas rather than shipping a shared provider key in the APK.
+Default API is `http://127.0.0.1:3001/v1`; change it in Settings if your API server is hosted elsewhere. Keep API keys private. For shared/public releases, use a backend proxy rather than shipping a provider key inside the APK.

@@ -17,3 +17,11 @@ textarea{flex:1;resize:none;max-height:140px;background:transparent;color:var(--
 .sidebar{position:absolute;z-index:4;top:64px;bottom:85px;left:0;width:min(82%,310px);background:#171825;border-right:1px solid var(--line);padding:14px;overflow:auto;box-shadow:20px 0 60px #0007}
 .hidden{display:none}.sidebar button{width:100%;text-align:left;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}.chatitem{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sideNote{color:var(--muted);font-size:12px;margin-top:18px}
 dialog{width:min(92%,440px);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:20px}dialog::backdrop{background:#0009}label{display:block;margin:15px 0;color:var(--muted);font-size:13px}input{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#10111a;color:var(--text);font-size:15px}.hint{font-size:12px;color:var(--muted);line-height:1.5}.dialogActions{display:flex;justify-content:flex-end;gap:10px}.primary{background:var(--lava);color:white;border:0;border-radius:12px;padding:11px 18px}.secondary{border-radius:12px}.error{color:#ff9b9b}
+
+/* Lava AI 2.0 file attachments */
+.attachmentTray{display:flex;gap:8px;flex-wrap:wrap;padding:8px 12px;max-height:130px;overflow:auto}
+.attachmentTray.hidden{display:none}
+.fileChip{background:#202333;border:1px solid #41465c;border-radius:12px;padding:7px 9px;font-size:12px;display:flex;gap:8px;align-items:center;max-width:100%}
+.fileChip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.fileChip button{border:0;background:transparent;color:#ff7777;font-weight:bold}
+.attachBtn{display:flex;align-items:center;justify-content:center;width:38px;min-width:38px;height:38px;border-radius:12px;background:#24283a;color:#fff;font-size:25px;cursor:pointer}

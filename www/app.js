@@ -20,6 +20,59 @@ window.addEventListener("unhandledrejection", function(ev) {
 });
 const $ = id => document.getElementById(id);
 const defaults = { url: "http://127.0.0.1:3001/v1", key: "", model: "auto" };
+let pickedFiles = [];
+const MAX_FILE_MB = 20;
+function renderAttachments() {
+  const tray = $("attachmentTray");
+  if (!tray) return;
+  tray.innerHTML = "";
+  tray.classList.toggle("hidden", pickedFiles.length === 0);
+  pickedFiles.forEach((f, i) => {
+    const chip = document.createElement("div"); chip.className = "fileChip";
+    const label = document.createElement("span"); label.textContent = `${fileIcon(f)} ${f.name}`;
+    const rm = document.createElement("button"); rm.type = "button"; rm.textContent = "×"; rm.setAttribute("aria-label","Xóa file");
+    rm.onclick = () => { pickedFiles.splice(i,1); renderAttachments(); };
+    chip.append(label,rm); tray.appendChild(chip);
+  });
+}
+function fileIcon(f) {
+  if (f.type.startsWith("image/")) return "🖼️";
+  if (f.type.startsWith("video/")) return "🎞️";
+  if (/\.zip$/i.test(f.name)) return "🗜️";
+  if (/\.pdf$/i.test(f.name)) return "📕";
+  return "📄";
+}
+function readAsDataURL(file) {
+  return new Promise((resolve,reject) => { const r=new FileReader(); r.onload=()=>resolve(r.result); r.onerror=reject; r.readAsDataURL(file); });
+}
+async function fileToContext(file) {
+  if (file.size > MAX_FILE_MB*1024*1024) throw new Error(file.name + " vượt giới hạn 20 MB");
+  if (file.type.startsWith("image/")) return {kind:"image", name:file.name, data:await readAsDataURL(file)};
+  if (file.type.startsWith("video/")) return {kind:"video", name:file.name, info:`Video ${file.name}, dung lượng ${(file.size/1048576).toFixed(1)} MB. API chat hiện tại không phân tích trực tiếp video; hãy yêu cầu người dùng trích xuất/gửi khung hình nếu cần hiểu nội dung.`};
+  if (/\.zip$/i.test(file.name)) {
+    if (typeof JSZip === "undefined") throw new Error("Thiếu thư viện ZIP");
+    const zip = await JSZip.loadAsync(file);
+    const pieces = [];
+    let count = 0;
+    for (const entry of Object.values(zip.files)) {
+      if (entry.dir || entry.name.startsWith("__MACOSX/")) continue;
+      if (entry.name.split("/").some(x => x === "..")) continue;
+      if (/\.(txt|md|json|js|py|html|css|java|xml|yml|yaml|gd|shader|fsh|vsh)$/i.test(entry.name)) {
+        if (++count > 40) break;
+        const content = await entry.async("string");
+        pieces.push(`--- ${entry.name} ---\n${content.slice(0,12000)}`);
+      } else pieces.push(`[File không trích văn bản: ${entry.name}]`);
+    }
+    return {kind:"text", name:file.name, text:`ZIP ${file.name} gồm ${Object.keys(zip.files).length} mục. Nội dung file đọc được:\n${pieces.join("\n\n").slice(0,60000)}`};
+  }
+  if (/\.(txt|md|json|js|py|html|css|java|xml|yml|yaml|gd|shader|fsh|vsh)$/i.test(file.name) || file.type.startsWith("text/")) {
+    return {kind:"text", name:file.name, text:(await file.text()).slice(0,30000)};
+  }
+  if (/\.pdf$/i.test(file.name) || /\.docx$/i.test(file.name)) {
+    return {kind:"text", name:file.name, text:`Đã đính kèm ${file.name} (${(file.size/1048576).toFixed(1)} MB). Client hiện chưa trích xuất nội dung ${file.name.endsWith(".pdf")?"PDF":"DOCX"}; cần bổ sung bộ đọc tài liệu hoặc backend để AI đọc nội dung.`};
+  }
+  return {kind:"text", name:file.name, text:`File ${file.name}, loại ${file.type || "không xác định"}, dung lượng ${(file.size/1048576).toFixed(1)} MB. Chưa có bộ phân tích nội dung cho định dạng này.`};
+}
 
 let cfg = { ...defaults, ...JSON.parse(localStorage.getItem("lava_cfg") || "{}") };
 let chats = JSON.parse(localStorage.getItem("lava_chats") || "[]");
@@ -117,7 +170,17 @@ async function send() {
   const promptEl = $("prompt");
   if (!promptEl) return;
   const q = promptEl.value.trim();
-  if (!q) return;
+  if (!q && !pickedFiles.length) return;
+  let fileContext = [];
+  try { fileContext = await Promise.all(pickedFiles.map(fileToContext)); }
+  catch (err) { alert(err.message || String(err)); return; }
+  const userContent = [];
+  if (q) userContent.push({type:"text", text:q});
+  fileContext.forEach(f => {
+    if (f.kind === "image") userContent.push({type:"image_url", image_url:{url:f.data}});
+    else userContent.push({type:"text", text:`[Đính kèm: ${f.name}]\n${f.text || f.info || ""}`});
+  });
+  const messageContent = fileContext.some(f=>f.kind==="image") ? userContent : (q + (fileContext.length ? "\\n\\n" + fileContext.map(f=>`[${f.name}]\\n${f.text||f.info||""}`).join("\\n\\n") : ""));
 
   const dlg = $("settings");
   if (!cfg.key) {
@@ -131,12 +194,13 @@ async function send() {
   }
 
   promptEl.value = "";
+  pickedFiles = []; renderAttachments();
   const c = current();
   if (!c.messages.length) {
     c.title = q.slice(0, 38);
   }
-  c.messages.push({ role: "user", content: q });
-  addMessage("user", q);
+  c.messages.push({ role: "user", content: messageContent });
+  addMessage("user", q + (fileContext.length ? "\\n\\n📎 " + fileContext.map(f=>f.name).join(", ") : ""));
   saveChats();
 
   const bubble = addMessage("assistant", "Đang kết nối Lava AI...");
@@ -172,6 +236,12 @@ async function send() {
 function initEvents() {
   const sendBtn = $("sendBtn");
   if (sendBtn) sendBtn.onclick = () => send();
+  const picker = $("filePicker");
+  if (picker) picker.onchange = () => {
+    const incoming = Array.from(picker.files || []);
+    pickedFiles = pickedFiles.concat(incoming).slice(0,8);
+    renderAttachments(); picker.value = "";
+  };
 
   const promptEl = $("prompt");
   if (promptEl) {
